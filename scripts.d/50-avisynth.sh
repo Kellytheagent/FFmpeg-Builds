@@ -4,8 +4,10 @@ SCRIPT_REPO="https://github.com/AviSynth/AviSynthPlus.git"
 SCRIPT_COMMIT="5da089a5889a69ebacc25139c7718b4ab12f3cfb"
 
 ffbuild_enabled() {
-    [[ $VARIANT == lgpl* ]] && return -1
-    return 0
+    # Disabled for VCC's redistribution-compliance build: AviSynth+ has
+    # no COPYING/LICENSE file at its repository root at all, and this
+    # feature isn't used by the product this build is for.
+    return -1
 }
 
 ffbuild_dockerbuild() {

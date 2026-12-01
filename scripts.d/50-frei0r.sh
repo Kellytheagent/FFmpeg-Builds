@@ -4,9 +4,11 @@ SCRIPT_REPO="https://github.com/dyne/frei0r.git"
 SCRIPT_COMMIT="f09dad3aeb8160244febac49589e47a1513549d4"
 
 ffbuild_enabled() {
-    [[ $VARIANT == lgpl* ]] && return -1
-    (( $(ffbuild_ffver) >= 500 )) || return -1
-    return 0
+    # Disabled for VCC's redistribution-compliance build: frei0r's own
+    # published material never settles GPL-2-only vs. GPL-2-or-later
+    # (investigated with primary sources; genuinely unresolved upstream),
+    # and this feature isn't used by the product this build is for.
+    return -1
 }
 
 ffbuild_depends() {

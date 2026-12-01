@@ -4,9 +4,11 @@ SCRIPT_REPO="https://code.videolan.org/videolan/libdvdread.git"
 SCRIPT_COMMIT="0f30df53125b564ef45903714403ce0a1e6c5e9e"
 
 ffbuild_enabled() {
-    [[ $VARIANT == lgpl* ]] && return -1
-    (( $(ffbuild_ffver) >= 700 )) || return -1
-    return 0
+    # Disabled for VCC's redistribution-compliance build: weaker-than-
+    # libzvbi GPLv2-only evidence (a bare COPYING file, no explicit
+    # per-file restriction), and this feature isn't used by the product
+    # this build is for.
+    return -1
 }
 
 ffbuild_dockerbuild() {
