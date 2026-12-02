@@ -56,11 +56,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # Restricted to win64/gpl only for VCC - arm base image not needed.
         include:
           - runner: ubuntu-latest
             arch: x86
-          - runner: ubuntu-26.04-arm
-            arch: arm
     runs-on: ${{ matrix.runner }}
     env:
       ARCH: ${{ matrix.arch }}
@@ -184,29 +183,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # Restricted to win64/gpl only for VCC.
         runner: [ubuntu-latest]
-        target: [win32,win64,linux32,linux64,linuxarm64,linuxppc64,linuxmips64,linuxriscv64,linuxloongarch64,linuxarm32]
-        include:
-          - runner: ${{ vars.LARGE_RUNNER || 'ubuntu-latest' }}
-            target: winarm64
-          - runner: ubuntu-26.04-arm
-            target: linuxarm64
-            arch: arm
-          - runner: ubuntu-26.04-arm
-            target: linuxppc64
-            arch: arm
-          - runner: ubuntu-26.04-arm
-            target: linuxmips64
-            arch: arm
-          - runner: ubuntu-26.04-arm
-            target: linuxriscv64
-            arch: arm
-          - runner: ubuntu-26.04-arm
-            target: linuxloongarch64
-            arch: arm
-          - runner: ubuntu-26.04-arm
-            target: linuxarm32
-            arch: arm
+        target: [win64]
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -301,44 +280,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # Restricted to win64/gpl only for VCC.
         runner: [ubuntu-latest]
-        target: [win64,winarm64,linux64,linuxarm64]
-        variant: [gpl,lgpl,gpl 8.1,gpl 9.1,lgpl 8.1,lgpl 9.1,gpl-shared,lgpl-shared,gpl-shared 8.1,gpl-shared 9.1,lgpl-shared 8.1,lgpl-shared 9.1]
-        include:
-          - runner: ubuntu-latest
-            target: win64
-            variant: gpl 9.0
-          - runner: ubuntu-latest
-            target: win64
-            variant: gpl 8.0
-          - runner: ubuntu-latest
-            target: win64
-            variant: gpl 7.1
-          - runner: ubuntu-latest
-            target: win64
-            variant: gpl 7.0
-          - runner: ubuntu-latest
-            target: win64
-            variant: gpl 6.1
-          - runner: ubuntu-latest
-            target: win64
-            variant: gpl 6.0
-          - runner: ubuntu-latest
-            target: win64
-            variant: gpl 5.1
-          - runner: ubuntu-latest
-            target: win64
-            variant: gpl 5.0
-          - runner: ubuntu-latest
-            target: win64
-            variant: gpl 4.4
-          - runner: ubuntu-latest
-            target: win64
-            variant: gpl 4.3
-          - runner: ubuntu-26.04-arm
-            target: linuxarm64
-            variant: gpl
-            arch: arm
+        target: [win64]
+        variant: [gpl]
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -369,11 +314,14 @@ jobs:
       - name: Generate Dockerfile
         run: ./generate.sh ${{ matrix.target }} ${{ matrix.variant }}
       - name: Cache
-        uses: actions/cache/restore@v6
+        id: dlcache
+        uses: actions/cache@v6
         with:
           path: .cache/downloads
           key: download-cache-${{ steps.dl_cache.outputs.dltagname }}
-          fail-on-cache-miss: true
+      - name: Download sources (cache miss)
+        if: steps.dlcache.outputs.cache-hit != 'true'
+        run: ./download.sh
       - name: Build target base image
         uses: docker/build-push-action@v7
         env:
@@ -440,8 +388,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [win64,winarm64,linux64,linuxarm64]
-        variant: [gpl,lgpl,gpl 8.1,gpl 9.1,lgpl 8.1,lgpl 9.1,gpl-shared,lgpl-shared,gpl-shared 8.1,gpl-shared 9.1,lgpl-shared 8.1,lgpl-shared 9.1]
+        # Restricted to win64/gpl only for VCC.
+        target: [win64]
+        variant: [gpl]
     steps:
       - name: Checkout
         uses: actions/checkout@v7
