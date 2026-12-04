@@ -17,8 +17,16 @@ on:
         type: boolean
         default: false
         required: false
-  schedule:
-    - cron: '0 12 * * *'
+  # Upstream's own daily `schedule` trigger was removed here - this fork
+  # exists only for VCC's one-off redistribution-compliance build
+  # (manual `workflow_dispatch`), not BtbN's own release cadence, and the
+  # schedule trigger could only ever fail here: the "Repo Check" step
+  # below (preserved, unmodified) deliberately refuses any repository
+  # other than upstream's own on that event, by design, to stop forks
+  # from hammering shared infrastructure with the same cron (see
+  # https://github.com/FFmpeg-Builds/FFmpeg-Builds/issues/278). Removing
+  # the trigger - not the safeguard itself - is the correct fix; the
+  # `push` and `workflow_dispatch` triggers above are unaffected.
 
 permissions:
   contents: write
