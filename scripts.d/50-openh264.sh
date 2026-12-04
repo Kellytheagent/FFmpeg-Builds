@@ -4,7 +4,17 @@ SCRIPT_REPO="https://github.com/cisco/openh264.git"
 SCRIPT_COMMIT="1bca62311e447fd9c39fc93de2c4b96cd5ce971c"
 
 ffbuild_enabled() {
-    return 0
+    # Disabled for VCC's redistribution-compliance build: this build
+    # statically compiles OpenH264 from source rather than using Cisco's
+    # own prebuilt binary module, and Cisco's public MPEG LA
+    # patent-licensing-fee absorption is specifically conditioned on
+    # using that separately-downloaded Cisco binary, not a self-compiled
+    # source build (confirmed from the Debian openh264 copyright file's
+    # stated conditions and corroborating public reporting on Cisco's
+    # 2013 announcement). This feature (the libopenh264 encoder; native
+    # H.264 decoding is unaffected) isn't used by the product this build
+    # is for.
+    return -1
 }
 
 ffbuild_dockerbuild() {
