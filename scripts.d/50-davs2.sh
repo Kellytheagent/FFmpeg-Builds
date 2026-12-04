@@ -4,11 +4,14 @@ SCRIPT_REPO="https://github.com/pkuvcl/davs2.git"
 SCRIPT_COMMIT="b41cf117452e2d73d827f02d3e30aa20f1c721ac"
 
 ffbuild_enabled() {
-    [[ $VARIANT == lgpl* ]] && return -1
-    [[ $TARGET == win32 ]] && return -1
-    # davs2 aarch64 support is broken
-    [[ $TARGET == *arm64 ]] && return -1
-    return 0
+    # Disabled for VCC's redistribution-compliance build: AVS2 is a
+    # Chinese national video-coding standard administered by a patent
+    # pool, and no patent-grant statement was found for this library;
+    # sources also disagree on its exact GPL version (GPL-2.0 vs.
+    # GPL-2.0-or-later), neither resolved from the primary LICENSE file
+    # in this pass. This feature isn't used by the product this build
+    # is for.
+    return -1
 }
 
 ffbuild_dockerdl() {

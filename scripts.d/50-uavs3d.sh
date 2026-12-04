@@ -4,10 +4,13 @@ SCRIPT_REPO="https://github.com/uavs3/uavs3d.git"
 SCRIPT_COMMIT="0e20d2c291853f196c68922a264bcd8471d75b68"
 
 ffbuild_enabled() {
-    [[ $TARGET == win32 ]] && return -1
-    [[ $TARGET == winarm64 ]] && return -1
-    (( $(ffbuild_ffver) >= 404 )) || return -1
-    return 0
+    # Disabled for VCC's redistribution-compliance build: AVS3 is a
+    # Chinese national-standard, patent-pooled codec with real
+    # royalty-dispute history; the current upstream license (BSD-3-
+    # Clause) carries no patent grant of its own, and no separate
+    # patent statement was found for this library. This feature isn't
+    # used by the product this build is for.
+    return -1
 }
 
 ffbuild_dockerdl() {

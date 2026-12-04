@@ -4,11 +4,13 @@ SCRIPT_REPO="https://github.com/pkuvcl/xavs2.git"
 SCRIPT_COMMIT="eae1e8b9d12468059bdd7dee893508e470fa83d8"
 
 ffbuild_enabled() {
-    [[ $VARIANT == lgpl* ]] && return -1
-    [[ $TARGET == win32 ]] && return -1
-    # xavs2 aarch64 support is broken
-    [[ $TARGET == *arm64 ]] && return -1
-    return 0
+    # Disabled for VCC's redistribution-compliance build: same rationale
+    # as davs2 (its decoder counterpart) - AVS2 is a Chinese
+    # national-standard, patent-pooled codec with no patent-grant
+    # statement found for this library, plus an unresolved GPL-version
+    # discrepancy between sources. This feature isn't used by the
+    # product this build is for.
+    return -1
 }
 
 ffbuild_dockerdl() {
